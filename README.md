@@ -1,84 +1,47 @@
 # library_manager
-Object-Oriented Programming class project. A text-based Library Management System written in Java.
+
+A text-based library management system in Java, built with [Felipe Santana](https://github.com/felipesantana123123) for the Object-Oriented Programming course at Instituto Superior Técnico (2025/26). The menus are in Portuguese and run on the course's `po-uilib` text interface library, which is included as `po-uilib.jar`.
 
 ## Features
 
-### File Management
-- Load and save library data  
-- Support for persistent storage  
+- **Users:** register users, show one user or all of them, view a user's notifications and pay fines. Each user is classified as normal, compliant (*cumpridor*) or defaulting (*faltoso*) according to their recent returns, and the classification sets their borrowing limit and loan periods.
+- **Works:** books and DVDs, loaded from an import file. Show one work, all works or all works by a creator, change a work's number of copies, and search works by a term.
+- **Borrowing rules:** a request is refused if the user already has the work, is suspended, has reached their limit (1, 3 or 5 works depending on classification), if no copies are available, if the work is a reference work, or if it costs more than €25 and the user is not compliant.
+- **Loans and fines:** the loan period depends on how many copies the work has and on the user's classification. Late returns cost €5 per day, and users with overdue works or unpaid fines are suspended until they settle.
+- **Notifications:** a user who can't borrow a work because no copies are available can ask to be notified when one is returned.
+- **Time and persistence:** an internal date can be advanced to simulate the passing of days. The whole library can be saved and reopened, or started from an import file.
 
-### Time Management
-- Internal clock to simulate library days  
-- Time advancement affects requests, fines, and returns  
+## Design
 
-### Request System
-- Create new requests for works  
-- Return borrowed works  
-- Automatic fine calculation based on delay  
+- **Core and interface are separate:** `bci/core` holds the domain model (`Library`, `User`, `Creation`, `Request`, ...). `bci/app` holds the menu commands, which only call `LibraryManager`.
+- **Each borrowing rule is its own class** in `bci/core/Rules/`, extending `Rule`. A request runs through the rules in order and is refused with the first one that fails, so rules can be added or changed without touching the request code.
+- **Notifications use the Observer pattern:** works are subjects (`Subject`) and users subscribe to them as observers (`Observer`).
+- **Saving uses Java serialization** of the whole library state.
 
-### User Management
-- Add, edit, list, and remove users  
-- Track borrowed works and penalties  
+## Menus
 
-### Work Management
-- Register new works (books, DVDs, etc.)  
-- Track availability and request history  
+| Menu | Options |
+|---|---|
+| Main | Open file, save file, show date, advance date, open the users, works or requests menu |
+| Users | Register user, show user, show user notifications, list users, pay fine |
+| Works | Show work, show all works, show works by creator, change a work's copies, search |
+| Requests | Request work, return work |
 
-### Fine System
-- Automatic fine assignment for late returns  
-- Integrated into time + request management  
+## Build and run
 
----
-## Main Menu
-Even though there's a total of 4 menus for this project i will present the main one that lets you access the rest:
-An example of the main menu of the Management System:
-<pre>
- Main Menu
-  Open File
-  Save File
-  Display Date
-  Advance Date
-  Open User Menu
-  Open Creations Menu
-  Open Requests Menu
-  Exit
- Choose an option: 
-</pre>
-
----
-The system contains four menus:  
-- Main Menu  
-- User Management Menu  
-- Creations (Works) Menu  
-- Requests Menu  
-
----
-
-## Compilation and Execution
-
-### Compilation
-
-Assuming you are in the directory containing the project root folder `bci` and the `po-uilib.jar` file, the project can be compiled in two ways:
+From the repository root (the folder with `bci/` and `po-uilib.jar`), in a Unix-like shell (Linux, macOS, Git Bash or WSL):
 
 ```bash
-# Option 1
-javac -cp po-uilib.jar:. `find bci -name "*.java"`
+# Compile
+javac -cp po-uilib.jar:. $(find bci -name "*.java")
 
-# Option 2
-find bci -name "*.java" -print | xargs javac -cp po-uilib.jar:.
-```
-### Execution
-```bash
-To run the project:
+# Run
 java -cp po-uilib.jar:. bci.app.App
 
-To start the application with an initial state file like ex.im
+# Run, starting from an import file
 java -Dimport=ex.im -cp po-uilib.jar:. bci.app.App
 ```
----
-## Contributors
 
-[![Felipe Santana](https://github.com/felipesantana123123.png?size=50)](https://github.com/felipesantana123123)               [Felipe Santana](https://github.com/felipesantana123123)
+## License
 
-
-
+[MIT](LICENSE)
